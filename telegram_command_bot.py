@@ -12,7 +12,7 @@ import requests
 from telegram_ai_autoposter import run_once
 
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
-AUTHORIZED_CHAT_ID = str(os.environ["TELEGRAM_ADMIN_CHAT_ID"])
+AUTHORIZED_CHAT_ID = str(os.getenv("TELEGRAM_ADMIN_CHAT_ID") or os.environ["ADMIN_CHAT_ID"])
 OFFSET_PATH = Path(os.getenv("TELEGRAM_UPDATE_OFFSET_PATH", "telegram_update_offset.txt"))
 API = f"https://api.telegram.org/bot{TOKEN}"
 
