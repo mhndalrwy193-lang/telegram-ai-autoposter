@@ -1,0 +1,45 @@
+name: Telegram Bot Commands
+
+on:
+  schedule:
+    # GitHub Actions يدعم جدولة دورية بحد أدنى خمس دقائق.
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: telegram-command-bot
+  cancel-in-progress: false
+
+jobs:
+  commands:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Process Telegram commands
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          IMAGE_MODEL: ${{ secrets.IMAGE_MODEL }}
+          TZ: Asia/Baghdad
+          REQUIRE_IMAGE: '1'
+          DRY_RUN: '0'
+          DB_PATH: posted_content.sqlite3
+        run: python telegram_command_bot.py
+      - name: Save bot state
+        run: |
+          git config user.name 'kanzbot-actions'
+          git config user.email 'actions@users.noreply.github.com'
+          git add telegram_update_offset.txt posted_content.sqlite3
+          git diff --cached --quiet || git commit -m 'chore: save Telegram bot state'
+          git push
