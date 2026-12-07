@@ -1,0 +1,25 @@
+name: Weekly Telegram Report
+
+on:
+  schedule:
+    # Friday 20:00 Baghdad (UTC+3) = 17:00 UTC
+    - cron: '0 17 * * 5'
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Send weekly report
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          DB_PATH: posted_content.sqlite3
+          TZ: Asia/Baghdad
+        run: python weekly_report.py
