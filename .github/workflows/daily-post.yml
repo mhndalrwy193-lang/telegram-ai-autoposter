@@ -1,0 +1,40 @@
+name: Daily Telegram Cyber Post
+
+on:
+  schedule:
+    # 19:00 Baghdad (UTC+3) = 16:00 UTC
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Generate and publish one post
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          IMAGE_MODEL: ${{ secrets.IMAGE_MODEL }}
+          TZ: Asia/Baghdad
+          REQUIRE_IMAGE: '1'
+          DRY_RUN: '0'
+          DB_PATH: posted_content.sqlite3
+        run: python telegram_ai_autoposter.py --once
+      - name: Save database state
+        run: |
+          git config user.name 'kanzbot-actions'
+          git config user.email 'actions@users.noreply.github.com'
+          git add posted_content.sqlite3
+          git diff --cached --quiet || git commit -m 'chore: save post history'
+          git push
