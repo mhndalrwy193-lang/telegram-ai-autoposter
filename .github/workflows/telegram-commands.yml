@@ -13,6 +13,7 @@ concurrency:
 jobs:
   commands:
     runs-on: ubuntu-latest
+    environment: Configure 8878884078
     permissions:
       contents: write
     steps:
