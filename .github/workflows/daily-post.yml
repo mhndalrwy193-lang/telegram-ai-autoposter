@@ -25,7 +25,7 @@ jobs:
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
           AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai/
-          AI_MODEL: gemini-2.5-flash-lite
+          AI_MODEL: gemini-2.5-flash
           IMAGE_MODEL: ''
           TZ: Asia/Baghdad
           REQUIRE_IMAGE: '0'
