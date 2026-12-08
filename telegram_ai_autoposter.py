@@ -90,6 +90,8 @@ def generate_post() -> dict:
         json={"model": AI_MODEL, "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}], "temperature": 0.6, "max_tokens": 900},
         timeout=90,
     )
+    if not response.ok:
+        raise RuntimeError(f"AI API {response.status_code}: {response.text[:1000]}")
     response.raise_for_status()
     return extract_json(response.json()["choices"][0]["message"]["content"])
 
