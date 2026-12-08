@@ -9,6 +9,7 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: 8878884078
     permissions:
       contents: write
     steps:
