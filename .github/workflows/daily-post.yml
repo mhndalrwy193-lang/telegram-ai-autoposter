@@ -23,7 +23,7 @@ jobs:
         timeout-minutes: 10
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+          TELEGRAM_CHANNEL: '@shakwkwh'
           AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai/
           AI_MODEL: gemini-3.5-flash-lite
