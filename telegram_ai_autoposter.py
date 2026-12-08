@@ -148,6 +148,8 @@ No hacking scene, no hooded person, no weapons, no malware code. Defensive educa
 
 def telegram_send_message(text: str) -> int:
     response = requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json={"chat_id": CHANNEL, "text": text, "disable_web_page_preview": True}, timeout=30)
+    if not response.ok:
+        raise RuntimeError(f"Telegram sendMessage {response.status_code}: {response.text[:1000]}")
     response.raise_for_status()
     body = response.json()
     if not body.get("ok"):
