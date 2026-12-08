@@ -28,12 +28,12 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
-          AI_API_KEY: ${{ secrets.OPENAI }}
-          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
-          AI_MODEL: ${{ secrets.AI_MODEL }}
-          IMAGE_MODEL: ${{ secrets.IMAGE_MODEL }}
+          AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai/
+          AI_MODEL: gemini-2.5-flash-lite
+          IMAGE_MODEL: ''
           TZ: Asia/Baghdad
-          REQUIRE_IMAGE: '1'
+          REQUIRE_IMAGE: '0'
           DRY_RUN: '0'
           DB_PATH: posted_content.sqlite3
         run: python telegram_command_bot.py
