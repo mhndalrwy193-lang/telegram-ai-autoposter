@@ -84,12 +84,24 @@ def extract_json(text: str) -> dict:
 def generate_post() -> dict:
     today = datetime.now(TZ).strftime("%Y-%m-%d")
     prompt = f"أنشئ منشور اليوم بتاريخ {today}. العناوين السابقة: {json.dumps(previous_titles(), ensure_ascii=False)}. إذا تعذر التحقق استخدم NEEDS_REVIEW أو NO_POST."
-    response = requests.post(
-        f"{AI_BASE_URL}/chat/completions",
-        headers={"Authorization": f"Bearer {AI_KEY}", "Content-Type": "application/json"},
-        json={"model": AI_MODEL, "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}], "temperature": 0.6, "max_tokens": 900},
-        timeout=90,
-    )
+    retryable_statuses = {429, 500, 502, 503, 504}
+    response = None
+    for attempt in range(5):
+        response = requests.post(
+            f"{AI_BASE_URL}/chat/completions",
+            headers={"Authorization": f"Bearer {AI_KEY}", "Content-Type": "application/json"},
+            json={"model": AI_MODEL, "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}], "temperature": 0.6, "max_tokens": 900},
+            timeout=90,
+        )
+        if response.status_code not in retryable_statuses or attempt == 4:
+            break
+        retry_after = response.headers.get("Retry-After")
+        try:
+            delay = min(max(float(retry_after), 1.0), 60.0) if retry_after else 2 ** attempt
+        except ValueError:
+            delay = 2 ** attempt
+        print(f"AI API returned {response.status_code}; retrying in {delay:.0f}s (attempt {attempt + 2}/5)")
+        time.sleep(delay)
     if not response.ok:
         raise RuntimeError(f"AI API {response.status_code}: {response.text[:1000]}")
     response.raise_for_status()
